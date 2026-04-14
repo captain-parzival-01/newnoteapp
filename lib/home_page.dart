@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:newnoteapp/database.dart';
 import 'package:newnoteapp/widgets/ui.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -43,9 +44,7 @@ class _HomePageState extends State<HomePage> {
     // Initialize with default todos if no saved data
     todoList.add(todo1);
     todoList.add(todo2);
-    if (box != null) {
-      box.put('todos', TodoList(items: todoList));
-    }
+    box.put('todos', TodoList(items: todoList));
   }
 
   @override
@@ -85,6 +84,7 @@ class _HomePageState extends State<HomePage> {
                   Container(
                     decoration: BoxDecoration(
                       border: Border.all(width: 2, color: Colors.green),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: MaterialButton(
                       onPressed: onTodoSubmit,
@@ -111,6 +111,16 @@ class _HomePageState extends State<HomePage> {
               SizedBox(height: 8),
               MaterialButton(
                 onPressed: () {
+                  if (todoList.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text("Nothing to clear"),
+                        duration: Duration(seconds: 2),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                    return;
+                  }
                   clearWholeTodoList();
                 },
                 color: Colors.redAccent,
@@ -127,61 +137,101 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget buildListView() {
-    return ListView.builder(
-      itemCount: todoList.length,
-      // separatorBuilder: (context, index) => Divider(
-      //   height: 1,
-      //   thickness: 1,
-      //   color: Colors.grey.shade300,
-      // ),
-      itemBuilder: (context, index) {
-        final todo = todoList[index];
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-          child: Container(
-            decoration: BoxDecoration(
-              color: todo.isDone ? Colors.green.shade50 : Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade300),
+    return todoList.isEmpty
+        ? SizedBox(
+            width: double.infinity,
+            child: Center(
+              child: Text(
+                'No todo',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
             ),
-            child: ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              tileColor: Colors.transparent,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 8,
-              ),
-              title: Text(
-                todo.todo.toString(),
-                style: TextStyle(
-                  color: todo.isDone ? Colors.green : Colors.black,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
+          )
+        : ListView.builder(
+            itemCount: todoList.length,
+            // separatorBuilder: (context, index) => Divider(
+            //   height: 1,
+            //   thickness: 1,
+            //   color: Colors.grey.shade300,
+            // ),
+            itemBuilder: (context, index) {
+              final todo = todoList[index];
+              return Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 8.0,
+                  vertical: 8.0,
                 ),
-              ),
-              subtitle: todo.description != null && todo.description!.isNotEmpty
-                  ? Text(
-                      todo.description.toString(),
-                      style: const TextStyle(fontSize: 12),
-                    )
-                  : null,
-              trailing: IconButton(
-                icon: todo.isDone
-                    ? const Icon(Icons.undo)
-                    : const Icon(Icons.done, color: Colors.green),
-                onPressed: () {
-                  setState(() {
-                    todoList[index].isDone = !todoList[index].isDone;
-                  });
-                },
-              ),
-            ),
-          ),
-        );
-      },
-    );
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: todo.isDone ? Colors.green.shade50 : Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: Colors.grey.shade300),
+                  ),
+                  clipBehavior: Clip.hardEdge,
+                  child: Slidable(
+                    key: ValueKey(index),
+
+                    endActionPane: ActionPane(
+                      motion: ScrollMotion(),
+                      extentRatio: .30,
+                      children: [
+                        SlidableAction(
+                          onPressed: (context) {
+                            deleteListItem(index);
+                            // setState(() {
+                            //   todoList.removeAt(index);
+                            //   box.put('todos', TodoList(items: todoList));
+                            // });
+                          },
+                          backgroundColor: Colors.red,
+                          foregroundColor: Colors.white,
+                          icon: Icons.delete,
+                          label: 'Delete',
+                        ),
+                      ],
+                    ),
+
+                    child: ListTile(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      tileColor: Colors.transparent,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      title: Text(
+                        todo.todo.toString(),
+                        style: TextStyle(
+                          color: todo.isDone ? Colors.green : Colors.black,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
+                      ),
+                      subtitle:
+                          todo.description != null &&
+                              todo.description!.isNotEmpty
+                          ? Text(
+                              todo.description.toString(),
+                              style: const TextStyle(fontSize: 12),
+                            )
+                          : null,
+                      trailing: IconButton(
+                        icon: todo.isDone
+                            ? const Icon(Icons.undo)
+                            : const Icon(Icons.done, color: Colors.green),
+                        onPressed: () {
+                          setState(() {
+                            todoList[index].isDone = !todoList[index].isDone;
+                          });
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
   }
 
   void onTodoSubmit() {
@@ -240,6 +290,54 @@ class _HomePageState extends State<HomePage> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text("List cleared"),
+                      duration: Duration(seconds: 2),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  box.put('todos', TodoList(items: todoList));
+                  Navigator.pop(context);
+                });
+              },
+              child: Text("Delete"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void deleteListItem(int index) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Delete Todo?'),
+          content: Text('You are about to delete this todo. Are your sure?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () {
+                if (todoList.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Nothing to delete"),
+                      duration: Duration(seconds: 2),
+                      behavior: SnackBarBehavior.floating,
+                    ),
+                  );
+                  Navigator.pop(context);
+                  return;
+                }
+                setState(() {
+                  todoList.removeAt(index);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Todo deleted"),
                       duration: Duration(seconds: 2),
                       behavior: SnackBarBehavior.floating,
                     ),

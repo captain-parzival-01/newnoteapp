@@ -1,8 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:hive_flutter/hive_flutter.dart';
-import 'package:newnoteapp/database.dart';
-import 'package:newnoteapp/widgets/ui.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -12,341 +8,159 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  TodoModel todo1 = TodoModel(todo: 'task 1', isDone: false);
-  TodoModel todo2 = TodoModel(todo: 'task 2', isDone: true);
-  List<TodoModel> todoList = List.empty(growable: true);
+  final ScrollController _scrollController = ScrollController();
 
-  late Box<TodoList> box;
 
-  TextEditingController todoInputController = TextEditingController();
-  TextEditingController descriptionController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    try {
-      // Get the already-opened box from Hive
-      box = Hive.box<TodoList>('todo_list_box');
-
-      // Load existing todos from Hive, or use defaults if empty
-      if (box.containsKey('todos')) {
-        TodoList? savedTodos = box.get('todos');
-        if (savedTodos != null) {
-          todoList = savedTodos.items;
-          setState(() {});
-          return;
-        }
-      }
-    } catch (e) {
-      print('Error accessing Hive box: $e');
-    }
-
-    // Initialize with default todos if no saved data
-    todoList.add(todo1);
-    todoList.add(todo2);
-    box.put('todos', TodoList(items: todoList));
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Simple Todo Test APP"),
-        backgroundColor: Colors.lightBlue,
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(20.0),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FieldLabel(label: "Todo Title"),
-                        CustomTextField(
-                          hint: "What to do?",
-                          maxLines: 1,
-                          controller: todoInputController,
-                        ),
-                        FieldLabel(label: 'Todo description'),
-                        CustomTextField(
-                          hint: 'Some details about the todo',
-                          maxLines: 4,
-                          controller: descriptionController,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(width: 2, color: Colors.green),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: MaterialButton(
-                      onPressed: onTodoSubmit,
-                      child: Text('Submit'),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 8),
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      width: 2.0,
-                      color: Color.fromARGB(255, 12, 184, 78),
-                    ),
-                    // borderRadius: BorderRadius.all(Radius.circular(30))
-                    borderRadius: BorderRadius.circular(20),
-                  ),
+      appBar: AppBar(title: Text('TEST SESSION', style: TextStyle(fontWeight: FontWeight.bold),), backgroundColor: Colors.blueAccent, foregroundColor: Colors.white, elevation: 1,),
+      body: Column(
+        children: [
+          Center(heightFactor: 5, child: Text("HEllo there center thing")),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return Scrollbar(
+                        controller: _scrollController,
+                        thumbVisibility: true,
+                        trackVisibility: true,
+                        child: SingleChildScrollView(
+                        controller: _scrollController,
 
-                  child: buildListView(),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                ItemText('Item 1'),
+                                ItemText('Item 2'),
+                                ItemText('Item 3'),
+                                ItemText('Item 3'),
+                                ItemText('Item 2'),
+                                ItemText('Item 2'),
+                                ItemText('Item 2'),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                Container(
+                  width: 160,
+                  color: const Color(0xFFE8EAED),
+                  padding: const EdgeInsets.all(16),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'Side text widget',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 18),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(child: RawScrollbarExample())
+        ],
+        
+      ),
+      persistentFooterButtons: [
+        Text("THis is a footer"),
+        Text("THis is a footer")
+      ],
+    );
+  }
+
+  Widget ItemText(String txt) {
+    return Container(
+      color: const Color.fromARGB(255, 168, 168, 166),
+      padding: const EdgeInsets.all(40),
+      // margin: const EdgeInsets.only(bottom: 10),
+      child: Text(txt, style: const TextStyle(fontSize: 22)),
+    );
+  }
+}
+
+
+class RawScrollbarExample extends StatefulWidget {
+  const RawScrollbarExample({super.key});
+
+  @override
+  State<RawScrollbarExample> createState() => _RawScrollbarExampleState();
+}
+
+class _RawScrollbarExampleState extends State<RawScrollbarExample> {
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        return Row(
+          children: <Widget>[
+            SizedBox(
+              width: constraints.maxWidth / 2,
+              // When using the PrimaryScrollController and a Scrollbar
+              // together, only one ScrollPosition can be attached to the
+              // PrimaryScrollController at a time. Providing a
+              // unique scroll controller to this scroll view prevents it
+              // from attaching to the PrimaryScrollController.
+              child: Scrollbar(
+                thumbVisibility: true,
+                controller: _controller,
+                child: ListView.builder(
+                  controller: _controller,
+                  itemCount: 100,
+                  itemBuilder: (BuildContext context, int index) {
+                    return Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Text('Scrollable 1 : Index $index'),
+                    );
+                  },
                 ),
               ),
-              SizedBox(height: 8),
-              MaterialButton(
-                onPressed: () {
-                  if (todoList.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Nothing to clear"),
-                        duration: Duration(seconds: 2),
-                        behavior: SnackBarBehavior.floating,
+            ),
+            SizedBox(
+              width: constraints.maxWidth / 2,
+              // This vertical scroll view has primary set to true, so it is
+              // using the PrimaryScrollController. On mobile platforms, the
+              // PrimaryScrollController automatically attaches to vertical
+              // ScrollViews, unlike on Desktop platforms, where the primary
+              // parameter is required.
+              child: Scrollbar(
+                thumbVisibility: true,
+                child: ListView.builder(
+                  primary: true,
+                  itemCount: 100,
+                  itemBuilder: (BuildContext context, int index) {
+                    return Container(
+                      height: 50,
+                      color: index.isEven
+                          ? Colors.amberAccent
+                          : Colors.blueAccent,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Text('Scrollable 2 : Index $index'),
                       ),
                     );
-                    return;
-                  }
-                  clearWholeTodoList();
-                },
-                color: Colors.redAccent,
-                child: Text(
-                  'Clear List',
-                  style: TextStyle(fontSize: 22, color: Colors.white),
+                  },
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget buildListView() {
-    return todoList.isEmpty
-        ? SizedBox(
-            width: double.infinity,
-            child: Center(
-              child: Text(
-                'No todo',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-            ),
-          )
-        : ListView.builder(
-            itemCount: todoList.length,
-            // separatorBuilder: (context, index) => Divider(
-            //   height: 1,
-            //   thickness: 1,
-            //   color: Colors.grey.shade300,
-            // ),
-            itemBuilder: (context, index) {
-              final todo = todoList[index];
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8.0,
-                  vertical: 8.0,
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: todo.isDone ? Colors.green.shade50 : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  clipBehavior: Clip.hardEdge,
-                  child: Slidable(
-                    key: ValueKey(index),
-
-                    endActionPane: ActionPane(
-                      motion: ScrollMotion(),
-                      extentRatio: .30,
-                      children: [
-                        SlidableAction(
-                          onPressed: (context) {
-                            deleteListItem(index);
-                            // setState(() {
-                            //   todoList.removeAt(index);
-                            //   box.put('todos', TodoList(items: todoList));
-                            // });
-                          },
-                          backgroundColor: Colors.red,
-                          foregroundColor: Colors.white,
-                          icon: Icons.delete,
-                          label: 'Delete',
-                        ),
-                      ],
-                    ),
-
-                    child: ListTile(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      tileColor: Colors.transparent,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      title: Text(
-                        todo.todo.toString(),
-                        style: TextStyle(
-                          color: todo.isDone ? Colors.green : Colors.black,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 18,
-                        ),
-                      ),
-                      subtitle:
-                          todo.description != null &&
-                              todo.description!.isNotEmpty
-                          ? Text(
-                              todo.description.toString(),
-                              style: const TextStyle(fontSize: 12),
-                            )
-                          : null,
-                      trailing: IconButton(
-                        icon: todo.isDone
-                            ? const Icon(Icons.undo)
-                            : const Icon(Icons.done, color: Colors.green),
-                        onPressed: () {
-                          setState(() {
-                            todoList[index].isDone = !todoList[index].isDone;
-                          });
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          );
-  }
-
-  void onTodoSubmit() {
-    setState(() {
-      if (todoInputController.text.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text("Todo cannot be empty!"),
-            duration: Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        return;
-      }
-      TodoModel todo = TodoModel(
-        todo: todoInputController.text,
-        description: descriptionController.text,
-        isDone: false,
-      );
-      todoList.add(todo);
-      todoInputController.clear();
-      descriptionController.clear();
-      box.put('todos', TodoList(items: todoList));
-    });
-  }
-
-  void clearWholeTodoList() {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text('Delete Todo?'),
-          content: Text('You are about to delete this todo. Are your sure?'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                if (todoList.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("Nothing to delete"),
-                      duration: Duration(seconds: 2),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                  Navigator.pop(context);
-                  return;
-                }
-                setState(() {
-                  todoList.clear();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("List cleared"),
-                      duration: Duration(seconds: 2),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                  box.put('todos', TodoList(items: todoList));
-                  Navigator.pop(context);
-                });
-              },
-              child: Text("Delete"),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  void deleteListItem(int index) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text('Delete Todo?'),
-          content: Text('You are about to delete this todo. Are your sure?'),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () {
-                if (todoList.isEmpty) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("Nothing to delete"),
-                      duration: Duration(seconds: 2),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                  Navigator.pop(context);
-                  return;
-                }
-                setState(() {
-                  todoList.removeAt(index);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("Todo deleted"),
-                      duration: Duration(seconds: 2),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                  box.put('todos', TodoList(items: todoList));
-                  Navigator.pop(context);
-                });
-              },
-              child: Text("Delete"),
             ),
           ],
         );

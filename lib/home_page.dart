@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget {
@@ -8,98 +9,13 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final ScrollController _scrollController = ScrollController();
-
-
+  late ScrollController _controller;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('TEST SESSION', style: TextStyle(fontWeight: FontWeight.bold),), backgroundColor: Colors.blueAccent, foregroundColor: Colors.white, elevation: 1,),
-      body: Column(
-        children: [
-          Center(heightFactor: 5, child: Text("HEllo there center thing")),
-          Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return Scrollbar(
-                        controller: _scrollController,
-                        thumbVisibility: true,
-                        trackVisibility: true,
-                        child: SingleChildScrollView(
-                        controller: _scrollController,
-
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                ItemText('Item 1'),
-                                ItemText('Item 2'),
-                                ItemText('Item 3'),
-                                ItemText('Item 3'),
-                                ItemText('Item 2'),
-                                ItemText('Item 2'),
-                                ItemText('Item 2'),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                Container(
-                  width: 160,
-                  color: const Color(0xFFE8EAED),
-                  padding: const EdgeInsets.all(16),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'Side text widget',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 18),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(child: RawScrollbarExample())
-        ],
-        
-      ),
-      persistentFooterButtons: [
-        Text("THis is a footer"),
-        Text("THis is a footer")
-      ],
-    );
+  void initState() {
+    super.initState();
+    _controller = ScrollController();
   }
-
-  Widget ItemText(String txt) {
-    return Container(
-      color: const Color.fromARGB(255, 168, 168, 166),
-      padding: const EdgeInsets.all(40),
-      // margin: const EdgeInsets.only(bottom: 10),
-      child: Text(txt, style: const TextStyle(fontSize: 22)),
-    );
-  }
-}
-
-
-class RawScrollbarExample extends StatefulWidget {
-  const RawScrollbarExample({super.key});
-
-  @override
-  State<RawScrollbarExample> createState() => _RawScrollbarExampleState();
-}
-
-class _RawScrollbarExampleState extends State<RawScrollbarExample> {
-  final ScrollController _controller = ScrollController();
 
   @override
   void dispose() {
@@ -109,62 +25,102 @@ class _RawScrollbarExampleState extends State<RawScrollbarExample> {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        return Row(
-          children: <Widget>[
-            SizedBox(
-              width: constraints.maxWidth / 2,
-              // When using the PrimaryScrollController and a Scrollbar
-              // together, only one ScrollPosition can be attached to the
-              // PrimaryScrollController at a time. Providing a
-              // unique scroll controller to this scroll view prevents it
-              // from attaching to the PrimaryScrollController.
-              child: Scrollbar(
-                thumbVisibility: true,
-                controller: _controller,
-                child: ListView.builder(
-                  controller: _controller,
-                  itemCount: 100,
-                  itemBuilder: (BuildContext context, int index) {
-                    return Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Text('Scrollable 1 : Index $index'),
-                    );
-                  },
-                ),
-              ),
+    var screenSize = MediaQuery.sizeOf(context);
+
+    return Scaffold(
+      // We wrap the entire body in a Listener to catch mouse wheel events
+      body: ScrollConfiguration(
+        behavior: ScrollConfiguration.of(context).copyWith(
+          dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
+        ),
+        child: Listener(
+          onPointerSignal: (pointerSignal) {
+            if (pointerSignal is PointerScrollEvent) {
+              // If the delta is 0, do nothing
+              if (pointerSignal.scrollDelta.dy == 0) return;
+
+              // Calculate new target
+              double newOffset =
+                  _controller.offset + pointerSignal.scrollDelta.dy;
+              newOffset = newOffset.clamp(
+                0.0,
+                _controller.position.maxScrollExtent,
+              );
+
+              // FIX: Use a very short duration and a 'Linear' or 'Decelerate' curve
+              // This stops the "fighting" between the wheel ticks and the engine
+              _controller.animateTo(
+                newOffset,
+                duration: const Duration(
+                  milliseconds: 100,
+                ), // Shorter = less jitter
+                curve: Curves.decelerate,
+              );
+            }
+          },
+          child: screenSize.width >= 600
+              ? landscapeListView()
+              : portraitListView(),
+        ),
+      ),
+    );
+  }
+
+  Widget portraitListView() {
+    return CustomScrollView(
+      controller: _controller,
+      // BouncingScrollPhysics is best for preventing the "hard stop" jitter
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: <Widget>[
+        const SliverAppBar(
+          pinned: true,
+          expandedHeight: 120,
+          flexibleSpace: FlexibleSpaceBar(title: Text("Portrait List")),
+          backgroundColor: Colors.blueGrey,
+        ),
+        SliverList.builder(
+          itemBuilder: (context, index) =>
+              ListTile(title: Text('Item #${index + 1}')),
+          itemCount: 50,
+        ),
+      ],
+    );
+  }
+
+  Widget landscapeListView() {
+    return CustomScrollView(
+    controller: _controller,
+    // BouncingScrollPhysics is best for preventing the "hard stop" jitter
+    physics: const BouncingScrollPhysics(
+      parent: AlwaysScrollableScrollPhysics(),
+    ),
+      slivers: <Widget>[
+        const SliverAppBar(
+          pinned: true,
+          expandedHeight: 120,
+          flexibleSpace: FlexibleSpaceBar(title: Text("Landscape Grid")),
+          backgroundColor: Colors.blueGrey,
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.all(16),
+          sliver: SliverGrid.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, // Your 2 columns
+              mainAxisSpacing: 12.0,
+              crossAxisSpacing: 12.0,
+              childAspectRatio: 3.5, // Keeps items from being too tall
             ),
-            SizedBox(
-              width: constraints.maxWidth / 2,
-              // This vertical scroll view has primary set to true, so it is
-              // using the PrimaryScrollController. On mobile platforms, the
-              // PrimaryScrollController automatically attaches to vertical
-              // ScrollViews, unlike on Desktop platforms, where the primary
-              // parameter is required.
-              child: Scrollbar(
-                thumbVisibility: true,
-                child: ListView.builder(
-                  primary: true,
-                  itemCount: 100,
-                  itemBuilder: (BuildContext context, int index) {
-                    return Container(
-                      height: 50,
-                      color: index.isEven
-                          ? Colors.amberAccent
-                          : Colors.blueAccent,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8.0),
-                        child: Text('Scrollable 2 : Index $index'),
-                      ),
-                    );
-                  },
-                ),
-              ),
+            itemBuilder: (context, index) => Card(
+              elevation: 2,
+              color: Colors.blueGrey[50],
+              child: Center(child: Text('Grid Item #${index + 1}')),
             ),
-          ],
-        );
-      },
+            itemCount: 50,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:newnoteapp/database.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class SearchWidget extends StatefulWidget {
   SearchWidget({Key? key}) : super(key: key);
@@ -8,39 +10,96 @@ class SearchWidget extends StatefulWidget {
 }
 
 class _SearchWidgetState extends State<SearchWidget> {
+  List<TodoModel> filteredList = List.empty(growable: true);
+  List<TodoModel> originalList = List.empty(growable: true);
+  late Box<TodoList> box;
+
+  TextEditingController searchController = TextEditingController();
   Color borderColor = Colors.blueAccent;
   double borderWidth = 2;
-  TextEditingController searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    try {
+      box = Hive.box<TodoList>('todo_list_box');
+      TodoList? todoListData = box.get('todos');
+      if (todoListData != null) {
+        // originalList = List.from(todoListData.items);
+        originalList = List.from(todoListData.items);
+        print('from searchwidget ${originalList[1].todo}');
+      }
+    } catch (e) {
+      debugPrint('Error accessing Hive box: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 365,
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: "Search...",
-              suffixIcon: Icon(Icons.search),
-              // This defines the border style
-              border: OutlineInputBorder(
-                borderSide: BorderSide(
-                  color: Colors.red, // Set the border color
-                  width: borderWidth, // Set the border width
+    try {
+      return ValueListenableBuilder(
+        valueListenable: Hive.box<TodoList>('todo_list_box').listenable(),
+        builder: (context, Box<TodoList> box, _) {
+          try {
+            // Refresh the original list automatically whenever the box changes
+            final todoListData = box.get('todos');
+            originalList = todoListData?.items ?? [];
+
+            return Row(
+              children: [
+                SizedBox(
+                  width: 365,
+                  child: TextField(
+                    controller: searchController,
+                    onChanged: (value) {
+                      filterList(value);
+                    },
+                    decoration: InputDecoration(
+                      hintText: "Search...",
+                      suffixIcon: const Icon(Icons.search),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(
+                          color: borderColor,
+                          width: borderWidth,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(
+                          color: borderColor,
+                          width: borderWidth,
+                        ),
+                      ),
+                      labelText: 'Search...',
+                    ),
+                  ),
                 ),
-              ),
-              // Optional: Sets the color when you are NOT clicking on the box
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: borderColor, width: borderWidth),
-              ),
-              // Optional: Sets the color when you ARE clicking on the box
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: borderColor, width: borderWidth),
-              ),
-              labelText: 'Search...',
-            ),
-          ),
-        ),
-      ],
-    );
+                // You probably want to display your filteredList here!
+              ],
+            );
+          } catch (e) {
+            debugPrint('Error inside ValueListenableBuilder: $e');
+            return const Center(child: Text('Error loading search data'));
+          }
+        },
+      );
+    } catch (e) {
+      debugPrint('Error accessing Hive box for listenable: $e');
+      return const Center(child: Text('Search unavailable'));
+    }
+  }
+
+  void filterList(String value) {
+    if (value.isEmpty) {
+      return;
+    }
+    filteredList = originalList.where((element) {
+      return element.todo.toString().toLowerCase().contains(
+        value.toLowerCase(),
+      );
+    }).toList();
+    filteredList.forEach((element) {
+      print(element.todo);
+    });
+    setState(() {});
   }
 }

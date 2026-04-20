@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:newnoteapp/database.dart';
+import 'package:newnoteapp/widgets/search_widget.dart';
 import 'package:newnoteapp/widgets/ui.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 
@@ -94,6 +95,8 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
               SizedBox(height: 8),
+              SearchWidget(),
+              SizedBox(height: 8),
               Expanded(
                 child: Container(
                   decoration: BoxDecoration(
@@ -105,7 +108,7 @@ class _HomePageState extends State<HomePage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
 
-                  child: buildListView(),
+                  child: buildListView(todoList),
                 ),
               ),
               SizedBox(height: 8),
@@ -136,8 +139,8 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget buildListView() {
-    return todoList.isEmpty
+  Widget buildListView(List<TodoModel> list) {
+    return list.isEmpty
         ? SizedBox(
             width: double.infinity,
             child: Center(
@@ -148,14 +151,14 @@ class _HomePageState extends State<HomePage> {
             ),
           )
         : ListView.builder(
-            itemCount: todoList.length,
+            itemCount: list.length,
             // separatorBuilder: (context, index) => Divider(
             //   height: 1,
             //   thickness: 1,
             //   color: Colors.grey.shade300,
             // ),
             itemBuilder: (context, index) {
-              final todo = todoList[index];
+              final todo = list[index];
               return Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 8.0,
@@ -179,8 +182,8 @@ class _HomePageState extends State<HomePage> {
                           onPressed: (context) {
                             deleteListItem(index);
                             // setState(() {
-                            //   todoList.removeAt(index);
-                            //   box.put('todos', TodoList(items: todoList));
+                            //   list.removeAt(index);
+                            //   box.put('todos', TodoList(items: list));
                             // });
                           },
                           backgroundColor: Colors.red,
@@ -222,7 +225,7 @@ class _HomePageState extends State<HomePage> {
                             : const Icon(Icons.done, color: Colors.green),
                         onPressed: () {
                           setState(() {
-                            todoList[index].isDone = !todoList[index].isDone;
+                            list[index].isDone = !todoList[index].isDone;
                           });
                         },
                       ),
@@ -233,6 +236,8 @@ class _HomePageState extends State<HomePage> {
             },
           );
   }
+
+  
 
   void onTodoSubmit() {
     setState(() {

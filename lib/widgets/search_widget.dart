@@ -3,7 +3,9 @@ import 'package:newnoteapp/database.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 class SearchWidget extends StatefulWidget {
-  SearchWidget({Key? key}) : super(key: key);
+  final Function(List<TodoModel>) onSearch;
+
+  SearchWidget({Key? key, required this.onSearch}) : super(key: key);
 
   @override
   _SearchWidgetState createState() => _SearchWidgetState();
@@ -45,36 +47,36 @@ class _SearchWidgetState extends State<SearchWidget> {
             final todoListData = box.get('todos');
             originalList = todoListData?.items ?? [];
 
-            return Row(
-              children: [
-                SizedBox(
-                  width: 365,
-                  child: TextField(
-                    controller: searchController,
-                    onChanged: (value) {
-                      filterList(value);
-                    },
-                    decoration: InputDecoration(
-                      hintText: "Search...",
-                      suffixIcon: const Icon(Icons.search),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(
-                          color: borderColor,
-                          width: borderWidth,
-                        ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(
-                          color: borderColor,
-                          width: borderWidth,
-                        ),
-                      ),
-                      labelText: 'Search...',
+            // If the search is empty, notify parent of the updated full list
+            if (searchController.text.isEmpty) {
+              Future.microtask(() => widget.onSearch(originalList));
+            }
+
+            return SizedBox(
+              width: double.infinity,
+              child: TextField(
+                controller: searchController,
+                onChanged: (value) {
+                  filterList(value);
+                },
+                decoration: InputDecoration(
+                  hintText: "Search...",
+                  suffixIcon: const Icon(Icons.search),
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: borderColor,
+                      width: borderWidth,
                     ),
                   ),
+                  focusedBorder: OutlineInputBorder(
+                    borderSide: BorderSide(
+                      color: borderColor,
+                      width: borderWidth,
+                    ),
+                  ),
+                  labelText: 'Search...',
                 ),
-                // You probably want to display your filteredList here!
-              ],
+              ),
             );
           } catch (e) {
             debugPrint('Error inside ValueListenableBuilder: $e');
@@ -90,6 +92,7 @@ class _SearchWidgetState extends State<SearchWidget> {
 
   void filterList(String value) {
     if (value.isEmpty) {
+      widget.onSearch(originalList);
       return;
     }
     filteredList = originalList.where((element) {
@@ -97,9 +100,8 @@ class _SearchWidgetState extends State<SearchWidget> {
         value.toLowerCase(),
       );
     }).toList();
-    filteredList.forEach((element) {
-      print(element.todo);
-    });
+
+    widget.onSearch(filteredList);
     setState(() {});
   }
 }

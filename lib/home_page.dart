@@ -4,7 +4,6 @@ import 'package:newnoteapp/database.dart';
 import 'package:newnoteapp/widgets/buildListView_widget.dart';
 import 'package:newnoteapp/widgets/search_widget.dart';
 import 'package:newnoteapp/widgets/ui.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -17,6 +16,7 @@ class _HomePageState extends State<HomePage> {
   TodoModel todo1 = TodoModel(todo: 'task 1', isDone: false);
   TodoModel todo2 = TodoModel(todo: 'task 2', isDone: true);
   List<TodoModel> todoList = List.empty(growable: true);
+  List<TodoModel> filteredTodoList = List.empty(growable: true);
 
   late Box<TodoList> box;
 
@@ -35,6 +35,7 @@ class _HomePageState extends State<HomePage> {
         TodoList? savedTodos = box.get('todos');
         if (savedTodos != null) {
           todoList = savedTodos.items;
+          filteredTodoList = List.from(todoList);
           setState(() {});
           return;
         }
@@ -46,6 +47,7 @@ class _HomePageState extends State<HomePage> {
     // Initialize with default todos if no saved data
     todoList.add(todo1);
     todoList.add(todo2);
+    filteredTodoList = List.from(todoList);
     box.put('todos', TodoList(items: todoList));
   }
 
@@ -96,7 +98,13 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
               SizedBox(height: 8),
-              SearchWidget(),
+              SearchWidget(
+                onSearch: (results) {
+                  setState(() {
+                    filteredTodoList = results;
+                  });
+                },
+              ),
               SizedBox(height: 8),
               Expanded(
                 child: Container(
@@ -109,7 +117,7 @@ class _HomePageState extends State<HomePage> {
                     borderRadius: BorderRadius.circular(20),
                   ),
 
-                  child: BuildlistviewWidget(list : todoList),
+                  child: BuildlistviewWidget(list: filteredTodoList),
                 ),
               ),
               SizedBox(height: 8),
@@ -208,6 +216,7 @@ void clearWholeTodoList() {
         isDone: false,
       );
       todoList.add(todo);
+      filteredTodoList = List.from(todoList);
       todoInputController.clear();
       descriptionController.clear();
       box.put('todos', TodoList(items: todoList));

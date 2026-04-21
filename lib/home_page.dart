@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:newnoteapp/database.dart';
+import 'package:newnoteapp/pages/add_todo_page.dart';
 import 'package:newnoteapp/widgets/buildListView_widget.dart';
 import 'package:newnoteapp/widgets/search_widget.dart';
 import 'package:newnoteapp/widgets/ui.dart';
@@ -19,9 +20,6 @@ class _HomePageState extends State<HomePage> {
   List<TodoModel> filteredTodoList = List.empty(growable: true);
 
   late Box<TodoList> box;
-
-  TextEditingController todoInputController = TextEditingController();
-  TextEditingController descriptionController = TextEditingController();
 
   @override
   void initState() {
@@ -57,46 +55,29 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: Text("Simple Todo Test APP"),
         backgroundColor: Colors.lightBlue,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                color: const Color.fromARGB(255, 230, 72, 9),
+              ),
+              child: IconButton(
+                onPressed: () {
+                  clearWholeTodoList();
+                },
+                icon: Icon(Icons.delete_outline, color: Colors.white),
+              ),
+            ),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(20.0),
           child: Column(
             children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FieldLabel(label: "Todo Title"),
-                        CustomTextField(
-                          hint: "What to do?",
-                          maxLines: 1,
-                          controller: todoInputController,
-                        ),
-                        FieldLabel(label: 'Todo description'),
-                        CustomTextField(
-                          hint: 'Some details about the todo',
-                          maxLines: 4,
-                          controller: descriptionController,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(width: 2, color: Colors.green),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: MaterialButton(
-                      onPressed: onTodoSubmit,
-                      child: Text('Submit'),
-                    ),
-                  ),
-                ],
-              ),
               SizedBox(height: 8),
               SearchWidget(
                 onSearch: (results) {
@@ -120,36 +101,28 @@ class _HomePageState extends State<HomePage> {
                   child: BuildlistviewWidget(list: filteredTodoList),
                 ),
               ),
-              SizedBox(height: 8),
-              MaterialButton(
-                onPressed: () {
-                  if (todoList.isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Nothing to clear"),
-                        duration: Duration(seconds: 2),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                    return;
-                  }
-                  clearWholeTodoList();
-                },
-                color: Colors.redAccent,
-                child: Text(
-                  'Clear List',
-                  style: TextStyle(fontSize: 22, color: Colors.white),
-                ),
-              ),
             ],
           ),
         ),
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) {
+                return AddTodoPage(onTodoSubmit: onTodoSubmit);
+              },
+            ),
+          );
+        },
+        child: Icon(Icons.add, color: Colors.white),
+        backgroundColor: Colors.lightBlue,
+      ),
     );
   }
 
-  
-void clearWholeTodoList() {
+  void clearWholeTodoList() {
     showDialog(
       context: context,
       builder: (context) {
@@ -196,11 +169,10 @@ void clearWholeTodoList() {
       },
     );
   }
-  
 
-  void onTodoSubmit() {
+  void onTodoSubmit(String todoTitle, String description) {
     setState(() {
-      if (todoInputController.text.isEmpty) {
+      if (todoTitle.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Todo cannot be empty!"),
@@ -211,17 +183,13 @@ void clearWholeTodoList() {
         return;
       }
       TodoModel todo = TodoModel(
-        todo: todoInputController.text,
-        description: descriptionController.text,
+        todo: todoTitle,
+        description: description,
         isDone: false,
       );
       todoList.add(todo);
       filteredTodoList = List.from(todoList);
-      todoInputController.clear();
-      descriptionController.clear();
       box.put('todos', TodoList(items: todoList));
     });
   }
-
-  
 }

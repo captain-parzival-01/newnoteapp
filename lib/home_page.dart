@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:newnoteapp/database.dart';
+import 'package:newnoteapp/main.dart';
 import 'package:newnoteapp/pages/add_todo_page.dart';
 import 'package:newnoteapp/widgets/buildListView_widget.dart';
 import 'package:newnoteapp/widgets/search_widget.dart';
@@ -51,62 +52,90 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
+      backgroundColor: colorScheme.background,
       appBar: AppBar(
-        title: Text("Simple Todo Test APP"),
-        backgroundColor: Colors.lightBlue,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: const Color.fromARGB(255, 230, 72, 9),
-              ),
-              child: IconButton(
-                onPressed: () {
-                  clearWholeTodoList();
-                },
-                icon: Icon(Icons.delete_outline, color: Colors.white),
-              ),
-            ),
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        title: Text(
+          "My Daily Tasks",
+          style: TextStyle(
+            color: colorScheme.onBackground,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
           ),
+        ),
+        centerTitle: true,
+        leading: IconButton(
+          onPressed: () => themeController.toggleTheme(),
+          icon: Icon(
+            themeController.isDarkMode
+                ? Icons.light_mode_outlined
+                : Icons.dark_mode_outlined,
+            color: colorScheme.onBackground,
+          ),
+          tooltip: "Toggle Theme",
+        ),
+        actions: [
+          IconButton(
+            onPressed: clearWholeTodoList,
+            icon: const Icon(
+              Icons.delete_sweep_outlined,
+              color: Colors.redAccent,
+            ),
+            tooltip: "Clear All",
+          ),
+          const SizedBox(width: 8),
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(20.0),
-          child: Column(
-            children: [
-              SizedBox(height: 8),
-              SearchWidget(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Manage your time",
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: colorScheme.onBackground.withOpacity(0.5),
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "You have ${todoList.where((t) => !t.isDone).length} pending tasks",
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: colorScheme.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: SearchWidget(
                 onSearch: (results) {
                   setState(() {
                     filteredTodoList = results;
                   });
                 },
               ),
-              SizedBox(height: 8),
-              Expanded(
-                child: Container(
-                  
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      width: 2.0,
-                      color: Color.fromARGB(255, 12, 184, 78),
-                    ),
-                    // borderRadius: BorderRadius.all(Radius.circular(30))
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-
-                  child: BuildlistviewWidget(list: filteredTodoList),
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(child: BuildlistviewWidget(list: filteredTodoList)),
+          ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () {
           Navigator.push(
             context,
@@ -117,8 +146,14 @@ class _HomePageState extends State<HomePage> {
             ),
           );
         },
-        child: Icon(Icons.add, color: Colors.white),
-        backgroundColor: Colors.lightBlue,
+        label: Text(
+          "Add Task",
+          style: TextStyle(color : themeController.isDarkMode ? Colors.black : Colors.white, fontWeight: FontWeight.bold),
+        ),
+        icon: Icon(Icons.add, color: themeController.isDarkMode ? Colors.black : Colors.white),
+        backgroundColor: colorScheme.primary,
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
   }
@@ -128,20 +163,28 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text('Delete Todo?'),
-          content: Text('You are about to delete this todo. Are your sure?'),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          title: const Text(
+            'Clear all tasks?',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          content: const Text(
+            'This will permanently delete all your todos. Are you sure you want to proceed?',
+          ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context);
-              },
-              child: Text('Cancel'),
+              onPressed: () => Navigator.pop(context),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
+              ),
             ),
             TextButton(
               onPressed: () {
                 if (todoList.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    const SnackBar(
                       content: Text("Nothing to delete"),
                       duration: Duration(seconds: 2),
                       behavior: SnackBarBehavior.floating,
@@ -152,9 +195,10 @@ class _HomePageState extends State<HomePage> {
                 }
                 setState(() {
                   todoList.clear();
+                  filteredTodoList.clear();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text("List cleared"),
+                    const SnackBar(
+                      content: Text("All tasks cleared"),
                       duration: Duration(seconds: 2),
                       behavior: SnackBarBehavior.floating,
                     ),
@@ -163,7 +207,10 @@ class _HomePageState extends State<HomePage> {
                   Navigator.pop(context);
                 });
               },
-              child: Text("Delete"),
+              child: const Text(
+                'Clear All',
+                style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );

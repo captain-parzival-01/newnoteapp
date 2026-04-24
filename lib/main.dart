@@ -1,9 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:newnoteapp/database.dart';
 import 'package:newnoteapp/home_page.dart';
 
+// Global Theme Controller
+final themeController = ThemeController();
+
+class ThemeController extends ValueNotifier<ThemeMode> {
+  late Box _box;
+
+  ThemeController() : super(ThemeMode.light);
+
+  Future<void> init() async {
+    _box = await Hive.openBox('settings_box');
+    final isDark = _box.get('isDark', defaultValue: false);
+    value = isDark ? ThemeMode.dark : ThemeMode.light;
+  }
+
+  void toggleTheme() {
+    value = value == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+    _box.put('isDark', value == ThemeMode.dark);
+  }
+
+  bool get isDarkMode => value == ThemeMode.dark;
+}
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,6 +34,9 @@ void main() async {
   Hive.registerAdapter(TodoListAdapter());
   await Hive.openBox<TodoList>('todo_list_box');
   
+  // Initialize theme controller
+  await themeController.init();
+
   runApp(const MainApp());
 }
 
@@ -20,9 +45,44 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: HomePage(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeController,
+      builder: (context, mode, child) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          themeMode: mode,
+          theme: ThemeData(
+            useMaterial3: true,
+            brightness: Brightness.light,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF4A56C0),
+              brightness: Brightness.light,
+              background: const Color(0xFFF8F9FE),
+            ),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+              systemOverlayStyle: SystemUiOverlayStyle.dark,
+            ),
+          ),
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            brightness: Brightness.dark,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF4A56C0),
+              brightness: Brightness.dark,
+            ),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              centerTitle: true,
+              systemOverlayStyle: SystemUiOverlayStyle.light,
+            ),
+          ),
+          home: HomePage(),
+        );
+      },
     );
   }
 }

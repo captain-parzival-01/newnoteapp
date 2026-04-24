@@ -7,10 +7,11 @@ class FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Text(
       label,
-      style: const TextStyle(
-        color: Color(0xFF4A56C0), // Royal Blue color from your image
+      style: TextStyle(
+        color: colorScheme.primary,
         fontWeight: FontWeight.bold,
         fontSize: 14,
         letterSpacing: 1.1,
@@ -35,18 +36,20 @@ class CustomTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFEBEBF2), // The light grey field color
+        color: colorScheme.surfaceVariant.withOpacity(0.5),
         borderRadius: BorderRadius.circular(16),
       ),
       child: TextField(
         autofocus: isFocused,
         controller: controller,
         maxLines: maxLines,
+        style: TextStyle(color: colorScheme.onSurface),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: const TextStyle(color: Colors.black38),
+          hintStyle: TextStyle(color: colorScheme.onSurface.withOpacity(0.4)),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.all(16),
         ),

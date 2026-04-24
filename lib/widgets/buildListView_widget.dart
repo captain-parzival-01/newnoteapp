@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:newnoteapp/database.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:newnoteapp/pages/view_todo_page.dart';
 
 class BuildlistviewWidget extends StatefulWidget {
   final List<TodoModel> list;
@@ -27,25 +28,24 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return widget.list.isEmpty
         ? SizedBox(
             width: double.infinity,
             child: Center(
               child: Text(
                 'No todo',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onBackground.withOpacity(0.3),
+                ),
               ),
             ),
           )
         : ListView.builder(
-            // padding: EdgeInsets.all(4),
-            // clipBehavior: Clip.antiAliasWithSaveLayer,
             itemCount: widget.list.length,
-            // separatorBuilder: (context, index) => Divider(
-            //   height: 1,
-            //   thickness: 1,
-            //   color: Colors.grey.shade300,
-            // ),
             itemBuilder: (context, index) {
               final reversedIndex = widget.list.length - 1 - index;
               final todo = widget.list[reversedIndex];
@@ -54,15 +54,20 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
                   horizontal: 16.0,
                   vertical: 8.0,
                 ),
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
                   decoration: BoxDecoration(
-                    color: todo.isDone ? Colors.green.shade50 : Colors.white,
+                    color: todo.isDone
+                        ? colorScheme.surfaceVariant.withOpacity(0.3)
+                        : colorScheme.surface,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.grey.shade300),
+                    border: Border.all(
+                      color: colorScheme.outlineVariant.withOpacity(0.5),
+                    ),
                   ),
                   clipBehavior: Clip.hardEdge,
                   child: Slidable(
-                    key: ValueKey(todo.todo), // Stable key for performance
+                    key: ValueKey(todo.todo),
                     endActionPane: ActionPane(
                       motion: const ScrollMotion(),
                       extentRatio: .30,
@@ -71,7 +76,7 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
                           onPressed: (context) {
                             deleteListItem(reversedIndex);
                           },
-                          backgroundColor: Colors.red,
+                          backgroundColor: Colors.redAccent,
                           foregroundColor: Colors.white,
                           icon: Icons.delete,
                           label: 'Delete',
@@ -79,6 +84,16 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
                       ],
                     ),
                     child: ListTile(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) {
+                              return ViewTodoPage(todo: todo);
+                            },
+                          ),
+                        );
+                      },
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
@@ -87,35 +102,50 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
                         horizontal: 12,
                         vertical: 8,
                       ),
-                      title: Text(
-                        todo.todo.toString(),
+                      title: AnimatedDefaultTextStyle(
+                        duration: const Duration(milliseconds: 300),
                         style: TextStyle(
-                          color: todo.isDone ? Colors.green : Colors.black,
+                          color: todo.isDone
+                              ? colorScheme.onSurface.withOpacity(0.5)
+                              : colorScheme.onSurface,
                           fontWeight: FontWeight.bold,
                           fontSize: 18,
+                          decoration: todo.isDone
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none,
                         ),
+                        child: Text(todo.todo.toString()),
                       ),
                       subtitle: todo.description != null &&
                               todo.description!.isNotEmpty
                           ? Text(
                               todo.description.toString(),
-                              style: const TextStyle(fontSize: 12),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colorScheme.onSurface.withOpacity(0.6),
+                              ),
                             )
                           : null,
                       leading: IconButton(
-                        icon: todo.isDone
-                            ? const Icon(
-                                Icons.check_circle,
-                                color: Colors.green,
-                              )
-                            : const Icon(
-                                Icons.circle_outlined,
-                                color: Colors.green,
-                              ),
+                        icon: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 300),
+                          transitionBuilder: (child, animation) =>
+                              ScaleTransition(scale: animation, child: child),
+                          child: Icon(
+                            todo.isDone
+                                ? Icons.check_circle
+                                : Icons.circle_outlined,
+                            key: ValueKey(todo.isDone),
+                            color: todo.isDone ? Colors.green : colorScheme.primary,
+                          ),
+                        ),
                         onPressed: () {
                           setState(() {
                             widget.list[reversedIndex].isDone =
                                 !widget.list[reversedIndex].isDone;
+                            box.put('todos', TodoList(items: widget.list));
                           });
                         },
                       ),

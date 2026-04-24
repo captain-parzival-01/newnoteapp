@@ -52,29 +52,42 @@ class _SearchWidgetState extends State<SearchWidget> {
               Future.microtask(() => widget.onSearch(originalList));
             }
 
-            return SizedBox(
-              width: double.infinity,
+            final colorScheme = Theme.of(context).colorScheme;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              decoration: BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
               child: TextField(
                 controller: searchController,
                 onChanged: (value) {
                   filterList(value);
                 },
+                style: TextStyle(color: colorScheme.onSurface),
                 decoration: InputDecoration(
-                  hintText: "Search...",
-                  suffixIcon: const Icon(Icons.search),
+                  hintText: "Search tasks...",
+                  hintStyle: TextStyle(color: colorScheme.onSurface.withOpacity(0.4)),
+                  prefixIcon: Icon(Icons.search, color: colorScheme.primary),
+                  filled: true,
+                  fillColor: colorScheme.surface,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 16),
                   enabledBorder: OutlineInputBorder(
-                    borderSide: BorderSide(
-                      color: borderColor,
-                      width: borderWidth,
-                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
                   ),
                   focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide(
-                      color: borderColor,
-                      width: borderWidth,
+                      color: colorScheme.primary,
+                      width: 1.5,
                     ),
                   ),
-                  labelText: 'Search...',
                 ),
               ),
             );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:newnoteapp/main.dart';
 import 'package:newnoteapp/widgets/ui.dart';
 
 class AddTodoPage extends StatefulWidget {
@@ -31,78 +32,120 @@ class _AddTodoPageState extends State<AddTodoPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      appBar: AppBar(title: Text('Add new Todo')),
+      backgroundColor: colorScheme.background,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        leading: IconButton(
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: colorScheme.onBackground,
+            size: 20,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Create New Task',
+          style: TextStyle(
+            color: colorScheme.onBackground,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        centerTitle: true,
+      ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12.0),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FieldLabel(label: "Todo Title"),
-
-                  // ? todo text field 
-                  CustomTextField(
-                    hint: "What to do?",
-                    maxLines: 1,
-                    controller: todoInputController,
-                    isFocused: true,
-                  ),
-                  SizedBox(height: 8),
-                  FieldLabel(label: 'Todo description'),
-
-                  // ? descriptio text field 
-                  CustomTextField(
-                    hint: 'Some details about the todo',
-                    maxLines: 4,
-                    controller: descriptionController,
-                  ),
-                ],
+              const FieldLabel(label: "TASK TITLE"),
+              const SizedBox(height: 12),
+              CustomTextField(
+                hint: "What needs to be done?",
+                maxLines: 1,
+                controller: todoInputController,
+                isFocused: true,
               ),
-              SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(width: 2, color: Colors.red),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: MaterialButton(
-                      onPressed: () {
-                        todoInputController.clear();
-                        descriptionController.clear();
-                        Navigator.pop(context);
-                      },
-                      child: Text('Cancel', style: TextStyle()),
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Container(
-                    decoration: BoxDecoration(
-                      border: Border.all(width: 2, color: Colors.green),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: MaterialButton(
-                      onPressed: () {
-                        widget.onTodoSubmit(
-                          todoInputController.text,
-                          descriptionController.text,
-                        );
-                        todoInputController.clear();
-                        descriptionController.clear();
-                        Navigator.pop(context);
-                      },
-                      child: Text('Submit'),
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 32),
+              const FieldLabel(label: 'DESCRIPTION'),
+              const SizedBox(height: 12),
+              CustomTextField(
+                hint: 'Add some details about this task...',
+                maxLines: 6,
+                controller: descriptionController,
               ),
             ],
           ),
         ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Row(
+            children: [
+              Expanded(
+                child: _actionButton(
+                  onPressed: () => Navigator.pop(context),
+                  label: "Cancel",
+                  color: colorScheme.surface,
+                  textColor: colorScheme.primary,
+                  hasBorder: true,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: _actionButton(
+                  onPressed: () {
+                    widget.onTodoSubmit(
+                      todoInputController.text,
+                      descriptionController.text,
+                    );
+                    todoInputController.clear();
+                    descriptionController.clear();
+                    Navigator.pop(context);
+                  },
+                  label: "Create Task",
+                  color: colorScheme.primary,
+                  textColor: themeController.isDarkMode ? Colors.black : Colors.white, // Matching user preference for black text on primary
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _actionButton({
+    required VoidCallback onPressed,
+    required String label,
+    required Color color,
+    required Color textColor,
+    bool hasBorder = false,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        foregroundColor: textColor,
+        minimumSize: const Size(double.infinity, 60),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: hasBorder
+              ? BorderSide(color: colorScheme.primary, width: 1.5)
+              : BorderSide.none,
+        ),
+        elevation: 0,
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
       ),
     );
   }

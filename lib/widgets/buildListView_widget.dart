@@ -20,11 +20,11 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
     try {
       // Get the already-opened box from Hive
       box = Hive.box<TodoList>('todo_list_box');
-
     } catch (e) {
       print('Error accessing Hive box: $e');
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return widget.list.isEmpty
@@ -38,6 +38,8 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
             ),
           )
         : ListView.builder(
+            // padding: EdgeInsets.all(4),
+            // clipBehavior: Clip.antiAliasWithSaveLayer,
             itemCount: widget.list.length,
             // separatorBuilder: (context, index) => Divider(
             //   height: 1,
@@ -45,10 +47,11 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
             //   color: Colors.grey.shade300,
             // ),
             itemBuilder: (context, index) {
-              final todo = widget.list[index];
+              final reversedIndex = widget.list.length - 1 - index;
+              final todo = widget.list[reversedIndex];
               return Padding(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 8.0,
+                  horizontal: 16.0,
                   vertical: 8.0,
                 ),
                 child: Container(
@@ -59,19 +62,14 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
                   ),
                   clipBehavior: Clip.hardEdge,
                   child: Slidable(
-                    key: ValueKey(index),
-
+                    key: ValueKey(todo.todo), // Stable key for performance
                     endActionPane: ActionPane(
-                      motion: ScrollMotion(),
+                      motion: const ScrollMotion(),
                       extentRatio: .30,
                       children: [
                         SlidableAction(
                           onPressed: (context) {
-                            deleteListItem(index);
-                            // setState(() {
-                            //   widget.list.removeAt(index);
-                            //   box.put('todos', TodoList(items: widget.list));
-                            // });
+                            deleteListItem(reversedIndex);
                           },
                           backgroundColor: Colors.red,
                           foregroundColor: Colors.white,
@@ -80,7 +78,6 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
                         ),
                       ],
                     ),
-
                     child: ListTile(
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -98,22 +95,27 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
                           fontSize: 18,
                         ),
                       ),
-                      subtitle:
-                          todo.description != null &&
+                      subtitle: todo.description != null &&
                               todo.description!.isNotEmpty
                           ? Text(
                               todo.description.toString(),
                               style: const TextStyle(fontSize: 12),
                             )
                           : null,
-                      trailing: IconButton(
+                      leading: IconButton(
                         icon: todo.isDone
-                            ? const Icon(Icons.undo)
-                            : const Icon(Icons.done, color: Colors.green),
+                            ? const Icon(
+                                Icons.check_circle,
+                                color: Colors.green,
+                              )
+                            : const Icon(
+                                Icons.circle_outlined,
+                                color: Colors.green,
+                              ),
                         onPressed: () {
                           setState(() {
-                            widget.list[index].isDone =
-                                !widget.list[index].isDone;
+                            widget.list[reversedIndex].isDone =
+                                !widget.list[reversedIndex].isDone;
                           });
                         },
                       ),
@@ -124,7 +126,6 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
             },
           );
   }
-
 
   void deleteListItem(int index) {
     showDialog(

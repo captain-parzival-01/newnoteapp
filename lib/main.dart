@@ -45,19 +45,22 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeController,
       builder: (context, mode, child) {
+
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           themeMode: mode,
+
           theme: ThemeData(
             useMaterial3: true,
             brightness: Brightness.light,
             colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF4A56C0),
+              seedColor: const Color.fromARGB(255, 0, 255, 0),
               brightness: Brightness.light,
-              background: const Color(0xFFF8F9FE),
+              // surface: const Color(0xFFF8F9FE),
             ),
             appBarTheme: const AppBarTheme(
               backgroundColor: Colors.transparent,
@@ -66,11 +69,12 @@ class MainApp extends StatelessWidget {
               systemOverlayStyle: SystemUiOverlayStyle.dark,
             ),
           ),
+
           darkTheme: ThemeData(
             useMaterial3: true,
             brightness: Brightness.dark,
             colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF4A56C0),
+              seedColor: const Color.fromARGB(255, 5, 227, 243),
               brightness: Brightness.dark,
             ),
             appBarTheme: const AppBarTheme(
@@ -80,6 +84,7 @@ class MainApp extends StatelessWidget {
               systemOverlayStyle: SystemUiOverlayStyle.light,
             ),
           ),
+
           home: HomePage(),
         );
       },

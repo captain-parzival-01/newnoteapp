@@ -297,7 +297,7 @@ class _ViewTodoPageState extends State<ViewTodoPage> {
                       ? "Save Changes"
                       : (isDone ? "Mark Pending" : "Mark Done"),
                   color: isDone ? colorScheme.primary : Colors.orange,
-                  textColor: Colors.black,
+                  textColor: colorScheme.onPrimary,
                 ),
               ),
               const SizedBox(width: 16),

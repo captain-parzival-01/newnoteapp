@@ -55,14 +55,14 @@ class _HomePageState extends State<HomePage> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: colorScheme.background,
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.transparent,
+        backgroundColor: colorScheme.surface,
         title: Text(
           "My Daily Tasks",
           style: TextStyle(
-            color: colorScheme.onBackground,
+            color: colorScheme.onSurface,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
@@ -74,7 +74,7 @@ class _HomePageState extends State<HomePage> {
             themeController.isDarkMode
                 ? Icons.light_mode_outlined
                 : Icons.dark_mode_outlined,
-            color: colorScheme.onBackground,
+            color: colorScheme.onSurface,
           ),
           tooltip: "Toggle Theme",
         ),
@@ -103,7 +103,7 @@ class _HomePageState extends State<HomePage> {
                     "Manage your time",
                     style: TextStyle(
                       fontSize: 14,
-                      color: colorScheme.onBackground.withOpacity(0.5),
+                      color: colorScheme.onSurface.withValues(alpha:0.5),
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
                     ),

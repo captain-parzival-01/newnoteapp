@@ -5,7 +5,6 @@ import 'package:newnoteapp/main.dart';
 import 'package:newnoteapp/pages/add_todo_page.dart';
 import 'package:newnoteapp/widgets/buildListView_widget.dart';
 import 'package:newnoteapp/widgets/search_widget.dart';
-import 'package:newnoteapp/widgets/ui.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});

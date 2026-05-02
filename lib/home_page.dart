@@ -4,6 +4,7 @@ import 'package:newnoteapp/database.dart';
 import 'package:newnoteapp/main.dart';
 import 'package:newnoteapp/pages/add_todo_page.dart';
 import 'package:newnoteapp/pages/settings_page.dart';
+import 'package:newnoteapp/services/noti_services.dart';
 import 'package:newnoteapp/widgets/buildListView_widget.dart';
 import 'package:newnoteapp/widgets/search_widget.dart';
 import 'package:newnoteapp/widgets/ui.dart';
@@ -156,6 +157,12 @@ class _HomePageState extends State<HomePage> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
+                  ElevatedButton(onPressed: () {
+                    NotificationService().showNotification(
+                      title: 'Test Notification',
+                      body: 'It works!',
+                    );
+                  }, child: Text("Show Notification"))
                 ],
               ),
             ),

@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:intl/intl_standalone.dart' if (dart.library.html) 'package:intl/intl_browser.dart';
+import 'package:intl/intl_standalone.dart'
+    if (dart.library.html) 'package:intl/intl_browser.dart';
 import 'package:newnoteapp/database.dart';
 import 'package:newnoteapp/home_page.dart';
+import 'package:newnoteapp/services/noti_services.dart';
 
 // Global Theme Controller
 final themeController = ThemeController();
@@ -36,9 +38,13 @@ Future<void> main() async {
   await Hive.openBox<TodoList>('todo_list_box');
 
   await findSystemLocale();
-  
+
   // Initialize theme controller
   await themeController.init();
+
+  // initialize notification service
+  await NotificationService().initNotifications();
+  
 
   runApp(const MainApp());
 }
@@ -48,11 +54,9 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: themeController,
       builder: (context, mode, child) {
-
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           themeMode: mode,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:intl/intl_standalone.dart' if (dart.library.html) 'package:intl/intl_browser.dart';
 import 'package:newnoteapp/database.dart';
 import 'package:newnoteapp/home_page.dart';
 
@@ -27,12 +28,14 @@ class ThemeController extends ValueNotifier<ThemeMode> {
   bool get isDarkMode => value == ThemeMode.dark;
 }
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Hive.initFlutter();
   Hive.registerAdapter(TodoModelAdapter());
   Hive.registerAdapter(TodoListAdapter());
   await Hive.openBox<TodoList>('todo_list_box');
+
+  await findSystemLocale();
   
   // Initialize theme controller
   await themeController.init();

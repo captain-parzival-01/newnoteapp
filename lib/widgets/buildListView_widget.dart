@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
+import 'package:intl/intl.dart';
 import 'package:newnoteapp/database.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:newnoteapp/pages/view_todo_page.dart';
@@ -237,6 +238,8 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
     final colorScheme = Theme.of(context).colorScheme;
     // Find the original index in the full list for delete/toggle operations
     final originalIndex = widget.list.indexOf(todo);
+    String formatedDate = todo.dueDate != null ? DateFormat('dd MMM yyyy').format(todo.dueDate!) : '';
+    String formatedTime = todo.dueDate != null ? DateFormat('jm').format(todo.dueDate!) : '';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
@@ -302,17 +305,45 @@ class _BuildlistviewWidgetState extends State<BuildlistviewWidget> {
               ),
               child: Text(todo.todo.toString()),
             ),
-            subtitle: todo.description != null && todo.description!.isNotEmpty
-                ? Text(
-                    todo.description.toString(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
+            subtitle: (todo.description != null && todo.description!.isNotEmpty) || todo.dueDate != null
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (todo.description != null && todo.description!.isNotEmpty)
+                        Text(
+                          todo.description.toString(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: colorScheme.onSurface.withValues(alpha: 0.6),
+                            decoration: todo.isDone
+                                ? TextDecoration.lineThrough
+                                : TextDecoration.none,
+                          ),
+                        ),
+                      if (todo.dueDate != null && !todo.isDone)
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.watch_later_outlined,
+                              color:Colors.redAccent,
+                              size: 16,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              "$formatedDate at $formatedTime",
+                              style: TextStyle(
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
                   )
                 : null,
+
             leading: IconButton(
               icon: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),

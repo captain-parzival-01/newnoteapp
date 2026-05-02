@@ -9,8 +9,20 @@ class TodoModel {
   String? description;
   @HiveField(2)
   bool isDone;
+  @HiveField(3)
+  DateTime? createdTime;
+  @HiveField(4)
+  DateTime? dueDate;
 
-  TodoModel({required this.todo, required this.isDone, this.description = ''});
+  TodoModel({
+    required this.todo,
+    required this.isDone,
+    this.description = '',
+    this.dueDate,
+    DateTime? createdTime,
+  }) {
+    this.createdTime = createdTime ?? DateTime.now();
+  }
 }
 
 @HiveType(typeId: 2)

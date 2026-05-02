@@ -3,8 +3,10 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:newnoteapp/database.dart';
 import 'package:newnoteapp/main.dart';
 import 'package:newnoteapp/pages/add_todo_page.dart';
+import 'package:newnoteapp/pages/settings_page.dart';
 import 'package:newnoteapp/widgets/buildListView_widget.dart';
 import 'package:newnoteapp/widgets/search_widget.dart';
+import 'package:newnoteapp/widgets/ui.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -55,6 +57,7 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
+
       appBar: AppBar(
         elevation: 0,
         backgroundColor: colorScheme.surface,
@@ -66,17 +69,8 @@ class _HomePageState extends State<HomePage> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        centerTitle: true,
-        leading: IconButton(
-          onPressed: () => themeController.toggleTheme(),
-          icon: Icon(
-            themeController.isDarkMode
-                ? Icons.light_mode_outlined
-                : Icons.dark_mode_outlined,
-            color: colorScheme.onSurface,
-          ),
-          tooltip: "Toggle Theme",
-        ),
+
+        // centerTitle: true,
         actions: [
           IconButton(
             onPressed: clearWholeTodoList,
@@ -86,9 +80,55 @@ class _HomePageState extends State<HomePage> {
             ),
             tooltip: "Clear All",
           ),
-          const SizedBox(width: 8),
+          MenuAnchorButton(menuItems: [
+            {
+              "Sort Z-A": () {
+                setState(() {
+                  todoList.sort((a, b) => (a.todo ?? '').compareTo(b.todo ?? ''));
+                  filteredTodoList = List.from(todoList);
+                  box.put('todos', TodoList(items: todoList));
+                });
+              }
+            },
+            {
+              "Sort A-Z": () {
+                setState(() {
+                  todoList.sort((a, b) => (b.todo ?? '').compareTo(a.todo ?? ''));
+                  filteredTodoList = List.from(todoList);
+                  box.put('todos', TodoList(items: todoList));
+                });
+              }
+            },
+            {
+              "Sort by created time" : () {
+                setState(() {
+                  todoList.sort((a, b) => (a.createdTime ?? DateTime(0)).compareTo(b.createdTime ?? DateTime(0)));
+                  filteredTodoList = List.from(todoList);
+                  box.put('todos', TodoList(items: todoList));
+                });
+              }
+            },
+            {
+              "Toggle Theme": () {
+                themeController.toggleTheme();
+              }
+            },
+            {
+              "Settings": () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return SettingsPage();
+                    },
+                  ),
+                );
+              }
+            },
+          ]),
         ],
       ),
+
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,7 +142,7 @@ class _HomePageState extends State<HomePage> {
                     "Manage your time",
                     style: TextStyle(
                       fontSize: 14,
-                      color: colorScheme.onSurface.withValues(alpha:0.5),
+                      color: colorScheme.onSurface.withValues(alpha: 0.5),
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
                     ),
@@ -147,9 +187,15 @@ class _HomePageState extends State<HomePage> {
         },
         label: Text(
           "Add Task",
-          style: TextStyle(color : themeController.isDarkMode ? Colors.black : Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: themeController.isDarkMode ? Colors.black : Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        icon: Icon(Icons.add, color: themeController.isDarkMode ? Colors.black : Colors.white),
+        icon: Icon(
+          Icons.add,
+          color: themeController.isDarkMode ? Colors.black : Colors.white,
+        ),
         backgroundColor: colorScheme.primary,
         foregroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -162,8 +208,9 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
           title: const Text(
             'Clear all tasks?',
             style: TextStyle(fontWeight: FontWeight.bold),
@@ -176,7 +223,10 @@ class _HomePageState extends State<HomePage> {
               onPressed: () => Navigator.pop(context),
               child: const Text(
                 'Cancel',
-                style: TextStyle(color: Colors.grey, fontWeight: FontWeight.w600),
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
             TextButton(
@@ -208,7 +258,10 @@ class _HomePageState extends State<HomePage> {
               },
               child: const Text(
                 'Clear All',
-                style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: Colors.red,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ],
@@ -217,7 +270,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void onTodoSubmit(String todoTitle, String description) {
+  void onTodoSubmit(String todoTitle, String description, DateTime? dueDate) {
     setState(() {
       if (todoTitle.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -233,6 +286,7 @@ class _HomePageState extends State<HomePage> {
         todo: todoTitle,
         description: description,
         isDone: false,
+        dueDate: dueDate,
       );
       todoList.add(todo);
       filteredTodoList = List.from(todoList);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:newnoteapp/main.dart';
 import 'package:newnoteapp/widgets/ui.dart';
+import 'package:date_field/date_field.dart';
 
 class AddTodoPage extends StatefulWidget {
   final Function onTodoSubmit;
@@ -16,6 +17,8 @@ class _AddTodoPageState extends State<AddTodoPage> {
 
   late TextEditingController descriptionController;
 
+  DateTime? _selectedDueDate;
+
   @override
   void initState() {
     super.initState();
@@ -27,6 +30,7 @@ class _AddTodoPageState extends State<AddTodoPage> {
   void dispose() {
     todoInputController.dispose();
     descriptionController.dispose();
+
     super.dispose();
   }
 
@@ -63,21 +67,123 @@ class _AddTodoPageState extends State<AddTodoPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // task title label
               const FieldLabel(label: "TASK TITLE"),
+
               const SizedBox(height: 12),
+
+              // task title textfield
               CustomTextField(
                 hint: "What needs to be done?",
                 maxLines: 1,
                 controller: todoInputController,
                 isFocused: true,
               ),
-              const SizedBox(height: 32),
-              const FieldLabel(label: 'DESCRIPTION'),
+
               const SizedBox(height: 12),
+
+              // description label
+              const FieldLabel(label: 'DESCRIPTION'),
+
+              const SizedBox(height: 12),
+
+              // description textfield
               CustomTextField(
                 hint: 'Add some details about this task...',
                 maxLines: 6,
                 controller: descriptionController,
+              ),
+              const SizedBox(height: 12),
+
+              const FieldLabel(label: 'DUE DATE'),
+
+              const SizedBox(height: 12),
+
+              // due date textfield
+              Row(
+                children: [
+                  Expanded(
+                    child: DateTimeFormField(
+                      decoration: InputDecoration(
+                        // labelText: 'Enter Date',
+                        hintText: 'Select a date',
+                        hintStyle: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                        ),
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none
+                        ),
+                        fillColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                        // ,)
+                      ),
+                      mode: DateTimeFieldPickerMode.date,
+                      initialPickerDateTime: DateTime.now().add(
+                        const Duration(days: 1),
+                      ),
+                      onChanged: (DateTime? value) {
+                        if (value != null) {
+                          _selectedDueDate = DateTime(
+                            value.year,
+                            value.month,
+                            value.day,
+                            _selectedDueDate?.hour ?? DateTime.now().hour,
+                            _selectedDueDate?.minute ?? DateTime.now().minute,
+                          );
+                        } else {
+                          _selectedDueDate = null;
+                        }
+                      },
+                    ),
+                  ),
+                  SizedBox(width: 6,),
+                  Expanded(
+                    child: DateTimeFormField(
+                      decoration: InputDecoration(
+                        // labelText: 'Enter Date',
+                        hintText: 'Select a time',
+                        hintStyle: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                        ),
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide.none
+                        ),
+                        fillColor: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                        // ,)
+                      ),
+                      mode: DateTimeFieldPickerMode.time,
+                      initialPickerDateTime: DateTime.now().add(
+                        const Duration(hours: 1),
+                      ),
+                      onChanged: (DateTime? value) {
+                        if (value != null) {
+                          _selectedDueDate = DateTime(
+                            _selectedDueDate?.year ?? DateTime.now().year,
+                            _selectedDueDate?.month ?? DateTime.now().month,
+                            _selectedDueDate?.day ?? DateTime.now().day,
+                            value.hour,
+                            value.minute,
+                          );
+                        } else if (_selectedDueDate != null) {
+                          _selectedDueDate = DateTime(
+                            _selectedDueDate!.year,
+                            _selectedDueDate!.month,
+                            _selectedDueDate!.day,
+                            9,
+                            0,
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -104,6 +210,7 @@ class _AddTodoPageState extends State<AddTodoPage> {
                     widget.onTodoSubmit(
                       todoInputController.text,
                       descriptionController.text,
+                      _selectedDueDate,
                     );
                     todoInputController.clear();
                     descriptionController.clear();
@@ -111,7 +218,10 @@ class _AddTodoPageState extends State<AddTodoPage> {
                   },
                   label: "Create Task",
                   color: colorScheme.primary,
-                  textColor: themeController.isDarkMode ? Colors.black : Colors.white, // Matching user preference for black text on primary
+                  textColor: themeController.isDarkMode
+                      ? Colors.black
+                      : Colors
+                            .white, // Matching user preference for black text on primary
                 ),
               ),
             ],
